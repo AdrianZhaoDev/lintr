@@ -282,6 +282,11 @@ test_that("testthat_skip_linter recommends skip_unless_r() and skip_if_not_insta
     linter
   )
   expect_lint(
+    'skip_if(Sys.getenv(R"(R_COVR)") == R"(true)")',
+    rex::rex("Use skip_on_covr() instead of checking Sys.getenv('R_COVR')."),
+    linter
+  )
+  expect_lint(
     "if (nzchar(Sys.getenv('IS_BIOC_BUILD_MACHINE'))) skip('on bioc')",
     rex::rex("Use skip_on_bioc() instead of checking Sys.getenv('IS_BIOC_BUILD_MACHINE')."),
     linter

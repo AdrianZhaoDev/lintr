@@ -86,7 +86,6 @@ test_that("testthat_skip_linter skips allowed usages", {
 
   # Method calls accessed via $ are not testthat/base skip calls
   expect_no_lint("obj$skip_if(!x)", linter)
-  expect_no_lint("obj$skip_on_travis()", linter)
   expect_no_lint("if (cond) obj$skip('reason')", linter)
   expect_no_lint("if (cond) obj$test_that('x', expect_true(TRUE))", linter)
   expect_no_lint("test_that('x', { if (cond) obj$return(); expect_true(TRUE) })", linter)
@@ -272,6 +271,7 @@ test_that("testthat_skip_linter recommends skip_unless_r() and skip_if_not_insta
   expect_lint("skip_if(!identical(Sys.getenv('NOT_CRAN'), 'true'))", cran_msg, linter)
   expect_lint("skip_if(identical('', Sys.getenv('NOT_CRAN')))", cran_msg, linter)
   expect_lint("skip_if(Sys.getenv('NOT_CRAN') == '')", cran_msg, linter)
+  expect_lint("skip_if(Sys.getenv('NOT_CRAN') != 'true')", cran_msg, linter)
   expect_lint("skip_if(isFALSE(as.logical(Sys.getenv('NOT_CRAN'))))", cran_msg, linter)
   expect_lint("skip_if(nzchar(Sys.getenv('CI')))", ci_msg, linter)
   expect_lint("skip_if(isTRUE(as.logical(Sys.getenv('CI'))))", ci_msg, linter)
@@ -289,14 +289,6 @@ test_that("testthat_skip_linter recommends skip_unless_r() and skip_if_not_insta
   expect_lint(
     "if (nzchar(Sys.getenv('IS_BIOC_BUILD_MACHINE'))) skip('on bioc')",
     rex::rex("Use skip_on_bioc() instead of checking Sys.getenv('IS_BIOC_BUILD_MACHINE')."),
-    linter
-  )
-
-  # Superseded skip_on_travis() and skip_on_appveyor()
-  expect_lint("skip_on_travis()", rex::rex("Use skip_on_ci() instead of superseded skip_on_travis()."), linter)
-  expect_lint(
-    "testthat::skip_on_appveyor()",
-    rex::rex("Use skip_on_ci() instead of superseded skip_on_appveyor()."),
     linter
   )
 })
@@ -339,13 +331,13 @@ test_that("lints vectorize", {
       if (cond) skip('a')
       skip_if(!ready)
       skip_if(getRversion() < '4.2.0')
-      skip_on_travis()
+      skip_if(nzchar(Sys.getenv('CI')))
     }"),
     list(
       list(rex::rex("Use skip_if()"), line_number = 2L, column_number = 3L, ranges = list(c(3L, 21L))),
       list(rex::rex("Use skip_if_not(x)"), line_number = 3L, column_number = 3L, ranges = list(c(3L, 17L))),
       list(rex::rex("Use skip_unless_r()"), line_number = 4L, column_number = 3L, ranges = list(c(3L, 34L))),
-      list(rex::rex("superseded skip_on_travis()"), line_number = 5L, column_number = 3L, ranges = list(c(3L, 18L)))
+      list(rex::rex("Use skip_on_ci()"), line_number = 5L, column_number = 3L, ranges = list(c(3L, 35L)))
     ),
     testthat_skip_linter()
   )
